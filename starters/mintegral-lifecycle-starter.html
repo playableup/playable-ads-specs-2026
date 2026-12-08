@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!--
+  Mintegral Playable Ad Lifecycle Starter (gameReady / gameStart / gameEnd / install)
+  Spec: Structured .zip <= 5.0 MB | Zero external CDN calls | Global window.gameStart & gameClose hooks
+  Free Mintegral ZIP Spec Validator: https://playableup.com/check/mintegral?utm_source=github
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Playable Ad Starter - Mintegral</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #090d16; color: #f1f5f9; font-family: system-ui, sans-serif; }
+    .stage { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+    .btn { padding: 16px 28px; border-radius: 12px; border: none; background: #14b8a6; color: #042f2e; font-size: 16px; font-weight: 800; cursor: pointer; }
+    @media (orientation: landscape) {
+      .stage { flex-direction: row; flex-wrap: wrap; padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <h1 style="font-size:20px;">Mintegral Lifecycle Starter</h1>
+    <p id="stateText" style="font-size:13px;color:#94a3b8;">gameReady dispatched</p>
+    <button type="button" class="btn" id="winBtn">COMPLETE LEVEL &amp; INSTALL</button>
+  </div>
+
+  <script>
+    (function () {
+      var ended = false;
+
+      // Mintegral host container calls window.gameStart() when playable becomes visible
+      window.gameStart = function () {
+        document.getElementById("stateText").textContent = "gameStart received - Active";
+      };
+
+      // Mintegral host container calls window.gameClose() to mute audio & stop timers
+      window.gameClose = function () {
+        document.getElementById("stateText").textContent = "gameClose received - Muted";
+      };
+
+      // Notify Mintegral SDK that assets & WebGL context finished loading
+      if (window.gameReady && typeof window.gameReady === "function") {
+        window.gameReady();
+      }
+
+      document.getElementById("winBtn").addEventListener("click", function () {
+        if (!ended) {
+          ended = true;
+          if (window.gameEnd && typeof window.gameEnd === "function") {
+            window.gameEnd();
+          }
+        }
+        if (window.install && typeof window.install === "function") {
+          window.install();
+        } else {
+          console.log("[Mintegral Starter] window.install() triggered");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

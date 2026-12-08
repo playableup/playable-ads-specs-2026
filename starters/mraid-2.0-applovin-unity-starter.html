@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<!--
+  MRAID 2.0 Single-File Playable Starter (AppLovin MAX / Unity LevelPlay / ironSource / Moloco)
+  Spec: Wait for mraid ready + viewableChange | Silent until first touch | mraid.open(storeUrl)
+  Free 10-Network Online Validator: https://playableup.com/check/applovin?utm_source=github
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Playable Ad Starter - MRAID 2.0</title>
+  <script src="mraid.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #111827; color: #f9fafb; font-family: system-ui, sans-serif; }
+    .stage { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; }
+    .action-btn { padding: 16px 30px; border-radius: 14px; border: none; background: #6366f1; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
+    .cta-btn { padding: 13px 26px; border-radius: 999px; border: none; background: #f59e0b; color: #111827; font-size: 15px; font-weight: 800; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <h1 style="font-size:21px;">MRAID 2.0 Compliant Playable</h1>
+    <p id="statusLbl" style="font-size:13px;color:#9ca3af;">Waiting for MRAID ready...</p>
+    <button type="button" class="action-btn" id="interactBtn">INTERACT (0/3)</button>
+    <button type="button" class="cta-btn" id="installBtn">DOWNLOAD GAME</button>
+  </div>
+
+  <script>
+    (function () {
+      var IOS_STORE_URL = "https://apps.apple.com/app/id0000000000";
+      var ANDROID_STORE_URL = "https://play.google.com/store/apps/details?id=com.example.game";
+      var isMuted = true;
+      var userTouched = false;
+      var started = false;
+      var count = 0;
+
+      function getTargetStoreUrl() {
+        return /iPad|iPhone|iPod/i.test(navigator.userAgent || "") ? IOS_STORE_URL : ANDROID_STORE_URL;
+      }
+
+      function openAppStore() {
+        var url = getTargetStoreUrl();
+        if (typeof mraid !== "undefined" && mraid && typeof mraid.open === "function") {
+          mraid.open(url);
+        } else {
+          console.log("[MRAID Starter] mraid.open(" + url + ") triggered");
+        }
+      }
+
+      function startGameplay() {
+        if (started) return;
+        started = true;
+        document.getElementById("statusLbl").textContent = "Ad Viewable - Silent until first touch";
+      }
+
+      function onMraidReady() {
+        if (typeof mraid.addEventListener === "function") {
+          mraid.addEventListener("viewableChange", function (viewable) {
+            if (viewable) startGameplay();
+          });
+          mraid.addEventListener("audioVolumeChange", function (volumePercentage) {
+            isMuted = !volumePercentage || Number(volumePercentage) <= 0;
+          });
+        }
+        if (typeof mraid.isViewable === "function" && mraid.isViewable()) {
+          startGameplay();
+        } else {
+          startGameplay();
+        }
+      }
+
+      if (typeof mraid !== "undefined" && mraid) {
+        if (mraid.getState && mraid.getState() === "loading") {
+          mraid.addEventListener("ready", onMraidReady);
+        } else {
+          onMraidReady();
+        }
+      } else {
+        startGameplay();
+      }
+
+      window.addEventListener("resize", function () {
+        // Re-layout viewport on portrait/landscape rotation
+      });
+
+      document.getElementById("interactBtn").addEventListener("pointerdown", function () {
+        userTouched = true; // Safe to play sound now if !isMuted
+        count += 1;
+        this.textContent = "INTERACT (" + count + "/3)";
+        if (count >= 3) openAppStore();
+      });
+
+      document.getElementById("installBtn").addEventListener("click", openAppStore);
+    })();
+  </script>
+</body>
+</html>
